@@ -21,6 +21,11 @@
 
 namespace fui = freeink::ui;
 
+namespace {
+// Keep the deck in /read so the reader's finished-book move leaves its path stable.
+constexpr char TOCFL_BOOK_PATH[] = "/read/Tieu-Thu-Phong-TOCFL-B1.epub";
+}  // namespace
+
 TieuThuPhongHomeActivity::TieuThuPhongHomeActivity(GfxRenderer& renderer, MappedInputManager& mappedInput,
                                                    const HomeMenuItem initialItem, const bool cleanInitialRefresh)
     : UiListActivity("Home", renderer, mappedInput),
@@ -139,9 +144,9 @@ void TieuThuPhongHomeActivity::drawChrome() {
                                      UI_12_FONT_ID, tr(STR_TTP_NAME), 2, true, EpdFontFamily::BOLD);
   } else if (listCount() == 0) {
     const int height = area.y + area.height - metrics.buttonHintsHeight - headerBottom;
-    UITheme::drawCenteredWrappedText(renderer, Rect{area.x, headerBottom, area.width, height}, UI_12_FONT_ID,
-                                     page == Page::Language ? tr(STR_TTP_LANGUAGE_PLANNED) : tr(STR_TTP_STATS_PLANNED),
-                                     3);
+    UITheme::drawCenteredWrappedText(
+        renderer, Rect{area.x, headerBottom, area.width, height}, UI_12_FONT_ID,
+        page == Page::Language ? tr(STR_TTP_TOCFL_BOOK_MISSING) : tr(STR_TTP_STATS_PLANNED), 3);
   }
 }
 
@@ -232,7 +237,11 @@ void TieuThuPhongHomeActivity::activateIndex(const int index) {
       activityManager.goToLibrary();
       break;
     case HomeRow::Language:
-      showPage(Page::Language);
+      if (Storage.exists(TOCFL_BOOK_PATH)) {
+        activityManager.goToReader(TOCFL_BOOK_PATH);
+      } else {
+        showPage(Page::Language);
+      }
       break;
     case HomeRow::Utilities:
       showPage(Page::Utilities, static_cast<int>(utilitySelection));
