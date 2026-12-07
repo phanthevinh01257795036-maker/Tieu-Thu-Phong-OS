@@ -660,6 +660,12 @@ void setup() {
   if (gpio.hasTouch()) {
     SETTINGS.readerMenuStyle = CrossPointSettings::READER_MENU_TOOLBAR;
   }
+#if FREEINK_DEVICE_X4
+  // The X4 fork starts in Vietnamese when the user has no saved UI language.
+  if (BoardConfig::ACTIVE.board == BoardConfig::Board::XteinkX4) {
+    SETTINGS.language = static_cast<uint8_t>(I18n::languageFromCode("VI"));
+  }
+#endif
   SETTINGS.loadFromFile();
   // Push the saved timezone's POSIX rule into the clock (migrating the legacy
   // UTC-offset setting on first boot after the update).

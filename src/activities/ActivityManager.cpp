@@ -22,6 +22,7 @@
 #include "home/CrashActivity.h"
 #include "home/FileBrowserActivity.h"
 #include "home/HomeActivity.h"
+#include "home/TieuThuPhongHomeActivity.h"
 #include "library/LibraryListActivity.h"
 #include "network/CrossPointWebServerActivity.h"
 #include "network/UsbDriveActivity.h"
@@ -373,7 +374,23 @@ void ActivityManager::goHome(HomeMenuItem initialMenuItem, bool cleanInitialRefr
       initialMenuItem = HomeMenuItem::SETTINGS_MENU;
     }
   }
-  replaceActivity(std::make_unique<HomeActivity>(renderer, mappedInput, initialMenuItem, cleanInitialRefresh));
+#if FREEINK_DEVICE_X4
+  if (BoardConfig::ACTIVE.board == BoardConfig::Board::XteinkX4) {
+    auto home =
+        makeUniqueNoThrow<TieuThuPhongHomeActivity>(renderer, mappedInput, initialMenuItem, cleanInitialRefresh);
+    if (home) {
+      replaceActivity(std::move(home));
+      return;
+    }
+    LOG_ERR("ACT", "OOM: branded home; using standard home");
+  }
+#endif
+  auto home = makeUniqueNoThrow<HomeActivity>(renderer, mappedInput, initialMenuItem, cleanInitialRefresh);
+  if (!home) {
+    LOG_ERR("ACT", "OOM: standard home (%u bytes)", static_cast<unsigned>(sizeof(HomeActivity)));
+    return;
+  }
+  replaceActivity(std::move(home));
 }
 void ActivityManager::goToCrashReport() { replaceActivity(std::make_unique<CrashActivity>(renderer, mappedInput)); }
 
@@ -424,7 +441,7 @@ bool ActivityManager::remoteClick(const RemoteButton button) {
 }
 
 bool ActivityManager::isForegroundHomeShown() const {
-  return pendingAction == PendingAction::None && currentActivity && currentActivity->name == "Home" &&
+  return pendingAction == PendingAction::None && currentActivity && currentActivity->isHomeActivity() &&
          paintedVisit.load(std::memory_order_acquire) == screenVisit;
 }
 

@@ -1,4 +1,4 @@
-# Tiểu Thư Phòng OS – 小書房
+# Tiểu Thư Phòng của Thế Vinh – 小書房
 
 Firmware đọc sách và học ngoại ngữ dành cho Xteink X4. Dự án đang ở Giai đoạn 0, với mã nguồn CrossPoint Reader 2.0.0 làm mốc biên dịch.
 
