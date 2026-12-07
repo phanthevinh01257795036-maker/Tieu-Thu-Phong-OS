@@ -25,6 +25,16 @@ Dùng tag dạng `ttp-vMAJOR.MINOR.PATCH` riêng cho dự án. Các phiên bản
 
 OTA của baseline trỏ đến CrossPoint Reader. Đưa việc đánh giá kênh OTA của fork và khả năng quay lui vào một mốc riêng. [Mã OTA upstream](https://github.com/crosspoint-reader/crosspoint-reader/blob/2.0.0/src/network/OtaUpdater.cpp)
 
+## Sao lưu và phương án phục hồi X4
+
+X4 ESP32-C3 rev 4 của dự án đã kết nối qua USB Serial/JTAG trên Windows. Bootloader ROM phản hồi truy vấn chỉ đọc bằng esptool 5.7.0. Secure Boot và mã hóa flash đều tắt tại thời điểm kiểm tra. Đã chép microSD, gồm dữ liệu ẩn `.crosspoint`, và đối chiếu bản sao. [Tài liệu Espressif về USB Serial/JTAG](https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/api-guides/usb-serial-jtag-console.html)
+
+Bản sao flash nội đủ 16 MiB, được lưu trên Windows. Trình kiểm tra đã đối chiếu SHA-256 với giá trị ghi khi đọc, xác thực ảnh bootloader ESP32-C3, MD5 bảng phân vùng và ảnh ứng dụng ở cả `app0` (`0x10000`) lẫn `app1` (`0x650000`). Giữ bản sao và dấu kiểm tra trong thư mục sao lưu của chủ thiết bị.
+
+- **Nếu bootloader USB vẫn phản hồi**, phương án phục hồi dự kiến dùng ảnh flash 16 MiB của chính chiếc X4 tại địa chỉ nền `0x0`, giữ các thông số trong đầu ảnh và đối chiếu dữ liệu sau khi ghi. Việc ghi và khởi động lại từ bản sao chưa được thử trên máy. [Ảnh gộp và địa chỉ nền trong esptool](https://docs.espressif.com/projects/esptool/en/latest/esp32c3/esptool/basic-commands.html#merge-binaries-for-flashing-merge-bin)
+- **Nếu Windows không nhận lại USB**, kiểm tra cáp dữ liệu, cổng USB và khởi động lại theo tài liệu X4. Nếu cổng vẫn vắng mặt, dừng việc cài và liên hệ hỗ trợ Xteink. Hướng dẫn Espressif về chế độ ROM ở mức chip cần được đối chiếu với phần cứng của từng máy. [Khởi động lại trong hướng dẫn CrossPoint](https://github.com/crosspoint-reader/crosspoint-reader/blob/2.0.0/USER_GUIDE.md#power-on--off) · [Hỗ trợ Xteink](https://www.xteink.com/pages/contact-us)
+- **Tệp tham chiếu cho bản ứng dụng** là `crosspoint-2.0.0-x3-x4.bin` của CrossPoint, 5.537.104 byte. SHA-256 đã khớp với GitHub là `56d27fec71c6b6ec62a1bcf508cefa80805b4a63ff6eb8793ae754bfb5f8a877`. Esptool nhận dạng ESP32-C3, phiên bản ứng dụng 2.0.0, checksum và hash nội bộ hợp lệ. Tệp ứng dụng này đi theo trình cập nhật nhận ảnh ứng dụng. Việc khôi phục flash đầy đủ sử dụng bản sao 16 MiB của đúng máy. [Bản phát hành CrossPoint 2.0.0](https://github.com/crosspoint-reader/crosspoint-reader/releases/tag/2.0.0)
+
 ## Kiểm tra trước khi thử trên máy
 
 1. Ghi model, phiên bản phần cứng, nguồn mua và toàn bộ thông tin từ màn hình phiên bản. Đối chiếu X4 ESP32-C3, X4 Classic/X4C và X4 Pro.
