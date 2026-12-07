@@ -1,0 +1,60 @@
+name: Biên dịch X3/X4
+
+on:
+  push:
+    branches: [main, dev, test]
+  pull_request:
+    branches: [main, dev, test]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ttp-x4-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: false
+
+      - name: Cài công cụ biên dịch
+        run: |
+          uv pip install --system 'https://github.com/pioarduino/platformio-core/archive/refs/tags/v6.1.19.zip'
+          uv pip install --system 'littlefs-python>=0.16.0' 'fatfs-ng>=0.1.14' 'pyyaml>=6.0.2' \
+            'rich-click>=1.8.6' 'zopfli>=0.2.2' 'intelhex>=2.3.0' 'rich>=14.0.0' 'urllib3<2' \
+            'cryptography>=45.0.3' 'certifi>=2025.8.3' 'ecdsa>=0.19.1' 'bitstring>=4.3.1' \
+            'reedsolo>=1.5.3,<1.8' 'esp-idf-size>=2.0.0' 'esp-coredump>=1.14.0'
+          pio pkg install -e gh_release
+          uv pip install --python ~/.platformio/penv/bin/python 'pioarduino==6.1.19'
+          ~/.platformio/penv/bin/pio --version
+
+      - name: Biên dịch firmware
+        run: pio run -e gh_release -j 2
+
+      - name: Ghi kết quả
+        run: |
+          firmware=.pio/build/gh_release/firmware.bin
+          test -s "$firmware"
+          {
+            printf '### Kết quả biên dịch X3/X4\n\n```text\n'
+            git rev-parse HEAD
+            git submodule status --recursive
+            wc -c "$firmware"
+            sha256sum "$firmware"
+            printf '```\n'
+          } | tee -a "$GITHUB_STEP_SUMMARY"

@@ -1,3 +1,17 @@
+# Hướng dẫn cho Codex trong Tiểu Thư Phòng OS
+
+- Trao đổi với người dùng và viết tài liệu dự án bằng tiếng Việt. Giải thích mục đích, thao tác và kết quả mong đợi. Người dùng duyệt thiết kế giao diện trước khi triển khai.
+- Các nhánh của dự án là `dev`, `test` và `main`. Mã gốc CrossPoint được theo dõi qua `upstream`. Giữ lịch sử, giấy phép và ghi nhận tác giả.
+- Đọc [lộ trình](ROADMAP.md) và [hướng dẫn kỹ thuật](docs/tieu-thu-phong/ky-thuat.md) trước khi thay đổi. Xem hướng dẫn upstream bên dưới cho kiến trúc, giới hạn thiết bị, quy ước mã và cách kiểm tra.
+- Giữ tính ổn định của trình đọc. Bổ sung tiện ích theo module và đánh giá bộ nhớ, phân vùng ứng dụng, pin, microSD và nhịp làm mới màn hình.
+- Chạy build đúng cấu hình và ghi commit, SDK, trạng thái kết quả trong nhật ký thay đổi. Phân biệt đọc mã, biên dịch, giả lập và thử máy thật.
+- Trước khi chuẩn bị cài, xác minh model, trạng thái USB/bootloader, bản sao firmware và microSD, checksum, khả năng khôi phục và sự đồng ý của người dùng.
+- Giữ mục tiêu `gh_release` của bản nền cho kiểm thử X4 ESP32-C3. Hồ sơ X4 Classic/X4C và X4 Pro dùng mục tiêu riêng.
+
+---
+
+Hướng dẫn gốc bên dưới ghi lại quy ước khi làm việc với upstream. Các mục đích và tên nhánh ở phần tiếng Việt áp dụng cho fork này.
+
 # CrossPoint Reader agent guide
 
 CrossPoint Reader is open-source e-reader firmware for Xteink and other FreeInk-supported devices. Its mission is a lightweight, high-performance reading experience focused on EPUB rendering. The X3/X4's ESP32-C3 remains the resource baseline: roughly 380 KB usable RAM, no PSRAM, and a single framebuffer sized for the selected panel. Other board profiles have different CPUs, display sizes, input, and memory capabilities; check the selected profile before assuming them.
